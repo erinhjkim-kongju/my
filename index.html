@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>김혜진 | 문헌정보학 · AI 리터러시</title>
+
+  <style>
+    /* =====================================================
+       [STYLE-01: base] 공통 변수 · 기본값
+       ===================================================== */
+    :root {
+      --color-bg: #fbfaf7;          /* 밝은 배경 */
+      --color-surface: #ffffff;     /* 카드 배경 */
+      --color-text: #2b2b2b;        /* 본문 글자 */
+      --color-muted: #5f6368;       /* 보조 글자 */
+      --color-accent: #2f5d8a;      /* 강조색 */
+      --color-accent-soft: #e8eff6; /* 강조 배경 */
+      --color-line: #e3e1db;        /* 구분선 */
+      --max-width: 1080px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    /* =====================================================
+       [STYLE-02: type-selectors] 타입 선택자 — 제목·본문 공통 스타일
+       ===================================================== */
+    body {
+      margin: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+      font-size: 18px;
+      line-height: 1.75;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 0.6em;
+      line-height: 1.3;
+      color: var(--color-text);
+    }
+
+    h1 { font-size: 3rem; letter-spacing: -0.02em; }
+    h2 {
+      font-size: 1.9rem;
+      padding-bottom: 0.4em;
+      border-bottom: 2px solid var(--color-accent);
+      display: inline-block;
+    }
+    h3 { font-size: 1.25rem; }
+
+    p { margin: 0 0 1em; }
+
+    a { color: var(--color-accent); }
+
+    ul { padding-left: 0; list-style: none; margin: 0; }
+
+    /* =====================================================
+       [STYLE-03: header-hero] 첫 화면 — 이름 · 소개 문구
+       ===================================================== */
+    header {
+      background: linear-gradient(135deg, var(--color-accent-soft), var(--color-bg));
+      padding: 96px 24px 72px;
+      text-align: center;
+    }
+
+    header .hero-inner {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header .hero-tagline {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-accent);
+      margin-bottom: 1em;
+    }
+
+    header .hero-desc {
+      font-size: 1.1rem;
+      color: var(--color-muted);
+    }
+
+    /* =====================================================
+       [STYLE-04: nav] 메뉴
+       ===================================================== */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(251, 250, 247, 0.95);
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    nav ul {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px 32px;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 14px 24px;
+    }
+
+    nav a {
+      text-decoration: none;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    nav a:hover { color: var(--color-accent); }
+
+    /* =====================================================
+       [STYLE-05: main-sections] 본문 영역 공통
+       ===================================================== */
+    main {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    main section {
+      padding: 72px 0;
+      border-bottom: 1px solid var(--color-line);
+      scroll-margin-top: 64px; /* 고정 메뉴에 가려지지 않도록 */
+    }
+
+    main section:last-child { border-bottom: none; }
+
+    /* =====================================================
+       [STYLE-06: interests] 관심사 목록
+       ===================================================== */
+    .interest-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .interest-item {
+      background: var(--color-surface);
+      border-left: 4px solid var(--color-accent);
+      padding: 20px 24px;
+      border-radius: 6px;
+    }
+
+    .interest-item p { color: var(--color-muted); margin: 0; }
+
+    /* =====================================================
+       [STYLE-07: project-card] 반복 프로젝트 항목 (class 선택자)
+       ===================================================== */
+    .project-list {
+      display: grid;
+      grid-template-columns: 1fr;  /* 프로젝트 한 줄에 하나씩 */
+      gap: 10px;                   /* 프로젝트 간 간격 (좁게) */
+      counter-reset: project;      /* 프로젝트 번호 시작 */
+    }
+
+    .project-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-line);
+      border-radius: 8px;
+      padding: 14px 20px;          /* 카드 안쪽 여백 축소 */
+      color: var(--color-muted);   /* 설명 글자색 */
+      counter-increment: project;  /* 카드마다 번호 1씩 증가 */
+    }
+
+    /* 프로젝트 번호 자동 표시 (1. 2. 3. …) */
+    .project-card h3::before {
+      content: counter(project) ". ";
+      color: var(--color-accent);
+    }
+
+    /* 프로젝트명과 설명을 한 줄로 이어서 표시 */
+    .project-card h3 {
+      display: inline;
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .project-card h3::after {
+      content: " — ";
+      font-weight: 400;
+      color: var(--color-muted);
+    }
+
+    /* 프로젝트명 = 새 탭 링크 */
+    .project-card h3 a {
+      color: var(--color-accent);
+      text-decoration: none;
+    }
+
+    .project-card h3 a:hover { text-decoration: underline; }
+
+    /* =====================================================
+       [STYLE-08: footer] 제작 정보
+       ===================================================== */
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      color: var(--color-muted);
+      font-size: 0.95rem;
+      border-top: 1px solid var(--color-line);
+    }
+
+    footer p { margin: 0.2em 0; }
+
+    /* =====================================================
+       [STYLE-09: responsive] 스마트폰 화면 (768px 이하)
+       ===================================================== */
+    @media (max-width: 768px) {
+      body { font-size: 17px; }
+      h1 { font-size: 2.3rem; }
+      h2 { font-size: 1.6rem; }
+
+      header { padding: 64px 20px 48px; }
+      header .hero-tagline { font-size: 1.25rem; }
+
+      nav ul { gap: 6px 18px; padding: 12px 16px; }
+
+      main { padding: 0 16px; }
+      main section { padding: 48px 0; }
+
+      .interest-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- =====================================================
+       [SECTION-01: header-hero] 이름 · 첫 화면 소개 문구
+       ===================================================== -->
+  <header id="top">
+    <div class="hero-inner">
+      <h1>김혜진</h1>
+      <p class="hero-tagline">정보를 이해하는 힘, AI와 함께 배우는 가능성을 탐구합니다.</p>
+      <p class="hero-desc">
+        문헌정보학을 바탕으로 사람과 정보, 기술의 관계를 연구합니다.
+        AI 시대에 필요한 리터러시 교육과 데이터 분석을 통해
+        교육과 연구의 새로운 가능성을 찾아갑니다.
+      </p>
+    </div>
+  </header>
+
+  <!-- =====================================================
+       [SECTION-02: nav-menu] 본문 이동 메뉴
+       ===================================================== -->
+  <nav aria-label="주요 메뉴">
+    <ul>
+      <li><a href="#about">소개</a></li>
+      <li><a href="#interests">관심사</a></li>
+      <li><a href="#activities">주요 활동</a></li>
+      <li><a href="#projects">프로젝트</a></li>
+    </ul>
+  </nav>
+
+  <main>
+
+    <!-- =====================================================
+         [SECTION-03: about] 나를 소개합니다
+         ===================================================== -->
+    <section id="about">
+      <h2>나를 소개합니다</h2>
+      <p>안녕하세요. 국립공주대학교 문헌정보교육과에서 교육과 연구를 하고 있습니다.</p>
+      <p>
+        사람들이 필요한 정보를 찾고, 그 가치를 판단하며, 자신의 지식으로 만들어 가는 과정에 관심이 있습니다.
+        특히 생성형 AI가 정보탐색과 학습에 가져오는 변화를 살펴보고, 이용자가 스스로 판단하고
+        책임 있게 활용할 수 있도록 돕는 교육을 고민합니다.
+      </p>
+      <p>
+        텍스트마이닝과 네트워크 분석을 활용하여 학술연구의 주제 변화와 지식의 흐름을 분석합니다.
+        수업에서는 학생들이 정보와 기술의 원리를 이해하고, 직접 만들고 실험하며 배울 수 있는
+        경험을 중요하게 생각합니다.
+      </p>
+    </section>
+
+    <!-- =====================================================
+         [SECTION-04: interests] 주요 관심사
+         ===================================================== -->
+    <section id="interests">
+      <h2>주요 관심사</h2>
+      <ul class="interest-list">
+        <li class="interest-item">
+          <h3>AI·정보 리터러시</h3>
+          <p>정보를 비판적으로 평가하고 생성형 AI를 주체적이고 책임 있게 활용하는 데 필요한 역량과 교육 방법을 탐구합니다.</p>
+        </li>
+        <li class="interest-item">
+          <h3>텍스트마이닝과 지식구조 분석</h3>
+          <p>학술문헌과 텍스트 데이터를 분석하여 연구동향, 주제 간 관계, 지식의 발전 경로를 살펴봅니다.</p>
+        </li>
+        <li class="interest-item">
+          <h3>인간–AI 협업과 의미구성</h3>
+          <p>AI와의 대화가 학습자의 사고와 창작에 어떤 영향을 미치는지, 그 과정에서 인간의 주체성이 어떻게 발휘되는지 탐구합니다.</p>
+        </li>
+        <li class="interest-item">
+          <h3>데이터와 AI를 활용한 교육</h3>
+          <p>데이터베이스, 정보검색, 바이브코딩 실습을 통해 학생들이 아이디어를 구체적인 결과물로 구현하도록 돕는 수업을 설계합니다.</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- =====================================================
+         [SECTION-05: activities] 주요 교육 활동
+         ===================================================== -->
+    <section id="activities">
+      <h2>주요 교육 활동</h2>
+      <p>
+        인공지능 리터러시, 정보행태론, 데이터베이스론 등을 가르치며 이론과 실습을 연결하는 수업을 운영합니다.
+        생성형 AI의 응답을 검토하고, 데이터를 분석하고, 웹페이지와 앱을 만드는 활동을 통해
+        학생들이 기술을 이해하며 활용할 수 있도록 돕습니다.
+      </p>
+    </section>
+
+    <!-- =====================================================
+         [SECTION-06: projects] 개별 프로젝트 소개
+         ※ 링크는 새 탭으로 열림 (target="_blank")
+         ===================================================== -->
+    <section id="projects">
+      <h2>개별 프로젝트 소개</h2>
+      <div class="project-list">
+
+        <!-- [PROJECT-01: todo-app] -->
+        <article class="project-card" id="project-todo-app">
+          <h3><a href="todo-app.html" target="_blank" rel="noopener noreferrer">오늘의 할 일 관리 앱</a></h3>
+          일상의 할 일을 정리하고 관리하기 위한 웹 앱 프로젝트
+        </article>
+
+        <!-- [PROJECT-02: digital-stamp] -->
+        <article class="project-card" id="project-digital-stamp">
+          <h3><a href="my_stamp.html" target="_blank" rel="noopener noreferrer">디지털 도장 생성 앱</a></h3>
+          행정 서류 및 공문서 작성을 자주 처리하는 교사를 위한 글씨체, 테두리, 배경 투명화 옵션이 들어간 서명 도장 이미지 앱
+        </article>
+
+        <!-- [PROJECT-03: quot-card] -->
+        <article class="project-card" id="quot-card">
+          <h3><a href="feel_so_good.html" target="_blank" rel="noopener noreferrer">감정별 명언 추천 앱</a></h3>
+          기분 전환이나 동기 부여가 필요할 때 감정 상태에 맞는 격언을 추천해주는 웹 앱
+        </article>
+
+        <!-- [PROJECT-04: animal-match] -->
+        <article class="project-card" id="animal-match">
+          <h3><a href="animal-match.html" target="_blank" rel="noopener noreferrer">동물그림 짝 맞추기 카드 게임 앱</a></h3>
+          초등학교 저학년용 동물 짝 맞추기 카드 게임 웹 앱
+        </article>
+        
+        <!-- [PROJECT-05: Dokdo-quiz] -->
+        <article class="project-card" id="Dokdo-quiz">
+          <h3><a href="Dokdo-quiz.html" target="_blank" rel="noopener noreferrer">객관식 퀴즈 앱 - 독도의 날</a></h3>
+          정·오답 판정 및 총점 표시 기능이 포함된 4지선다형 학습 퀴즈 앱
+        </article>
+
+        <!-- [PROJECT-06:shape_rotation] -->
+        <article class="project-card" id="shape_rotation">
+          <h3><a href="shape_rotation.html" target="_blank" rel="noopener noreferrer">도형 학습 도구 앱</a></h3>
+          평면도형의 회전, 좌우·상하 뒤집기를 시각적으로 확인하고 맞춰보는 교구 앱
+        </article>
+
+        <!-- [PROJECT-07:joseon-timelinen] -->
+        <article class="project-card" id="joseon-timeline">
+          <h3><a href="joseon-timeline.html" target="_blank" rel="noopener noreferrer">인터랙티브 연표 - 조선새대 연표 학습 도구 앱</a></h3>
+          사건을 클릭하면 팝업 설명이 뜨는 깔끔한 인터랙티브 연표 제작 앱
+        </article>
+
+        <!-- [PROJECT-08:radar-chart] -->
+        <article class="project-card" id="radar-chart">
+          <h3><a href="radar-chart.html" target="_blank" rel="noopener noreferrer">디지털 리터러시 자기평가 레이더 차트</a></h3>
+          학생 역량 지표 데이터를 다각형 차트로 시각화하고 사전·사후 결과를 겹쳐 비교하는 앱
+        </article>
+
+        <!-- [PROJECT-09:3D_dice] -->
+        <article class="project-card" id="3D_dice">
+          <h3><a href="3D_dice.html" target="_blank" rel="noopener noreferrer">3D 주사위 시뮬레이터와 결과 집계 차트</a></h3>
+          3D 회전 애니메이션 구현 및 확률 통계 표를 출력하는 앱
+        </article>
+
+        <!-- [PROJECT-10:proverb-quiz] -->
+        <article class="project-card" id="proverb-quiz">
+          <h3><a href="proverb-quiz.html" target="_blank" rel="noopener noreferrer">초등학생용 퀴즈형 반복학습 게임 - 속담 이어서 말하기</a></h3>
+          속담의 앞구절이 제시되면 뒤구절을 맞춰 정답을 완성하는 퀴즈 형태의 국어 어휘 학습 웹 앱
+        </article>
+
+        <!-- [PROJECT-11:math-game] -->
+        <article class="project-card" id="math-game">
+          <h3><a href="math-game.html" target="_blank" rel="noopener noreferrer">인터랙티브 수학 연산 학습 웹 앱 -  수학 대모험 게임</a></h3>
+          게임화(Gamification) 요소를 결합하여 학생들이 덧셈·뺄셈·곱셈·나눗셈 연산을 지루한 반복 학습이 아닌 게임처럼 즐기며 풀 수 있도록 돕는 웹 앱
+        </article>
+
+        <!-- [PROJECT-12:clock_reading_practice] -->
+        <article class="project-card" id="clock_reading_practice">
+          <h3><a href="clock_reading_practice.html" target="_blank" rel="noopener noreferrer">초등학교 저학년 시계 읽기 연습 앱 </a></h3>
+          게임화(Gamification) 요소를 결합하여 학생들이 덧셈·뺄셈·곱셈·나눗셈 연산을 지루한 반복 학습이 아닌 게임처럼 즐기며 풀 수 있도록 돕는 웹 앱
+        </article>
+
+        <!-- [PROJECT-13:clock_reading_practice] -->
+        <article class="project-card" id="clock_reading_practice">
+          <h3><a href="https://share.gemini.google/H8yxhD9Et0c2" target="_blank" rel="noopener noreferrer">AI 캐치마인드 - 그림 맞추기 앱 </a></h3>
+          사용자가 제시어를 보고 캔버스에 그림으로 그리면 AI가 실시간으로 그림을 분석하여 정답을 추측하고 맞춰보는 대화형 그림 퀴즈 웹 앱
+        </article>
+
+        <!-- [PROJECT-13:clock_reading_practice] -->
+        <article class="project-card" id="clock_reading_practice">
+          <h3><a href="https://claude.ai/artifact/AirFSjhM3B12v6UUEw8jpc" target="_blank" rel="noopener noreferrer">칼로리를 자동 계산해주는 칼로리 앱 - 칼로리 렌즈 </a></h3>
+          음식 사진 한 장을 올리면 AI가 음식을 알아보고, 칼로리와 영양성분(탄수화물·단백질·지방)을 추정해 알려주는 웹 앱
+        </article>
+                
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================
+       [SECTION-07: footer] 제작 정보
+       ===================================================== -->
+  <footer>
+    <p>© 2026 김혜진 · 국립공주대학교 문헌정보교육과</p>
+    <p>HTML · CSS로 제작</p>
+  </footer>
+
+</body>
+</html>
