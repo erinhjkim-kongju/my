@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KDC 주류 짝 맞추기</title>
+<style>
+:root{
+  --bg:#eef1fb; --panel:#ffffff; --ink:#1d2547; --muted:#5d6794;
+  --back:#3a4fb8; --back2:#2c3d94; --front:#fffdf6; --edge:#d3d9f2;
+  --accent:#ff8a3d; --good:#1f9d55;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#121733; --panel:#1c2347; --ink:#eef0ff; --muted:#a3acd8;
+    --back:#5468d6; --back2:#3f52b3; --front:#f6f1de; --edge:#303a6e;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121733; --panel:#1c2347; --ink:#eef0ff; --muted:#a3acd8;
+  --back:#5468d6; --back2:#3f52b3; --front:#f6f1de; --edge:#303a6e;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);
+  font-family:"Jua","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  display:flex;flex-direction:column;align-items:center;padding:16px 12px 28px}
+h1{font-size:clamp(1.5rem,5vw,2.3rem);margin:4px 0 4px;letter-spacing:-.02em}
+.sub{margin:0 0 12px;color:var(--muted);font-size:1rem;text-align:center}
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:stretch;margin-bottom:14px}
+.stat{background:var(--panel);border:2px solid var(--edge);border-radius:16px;padding:6px 18px;text-align:center;min-width:92px}
+.stat small{display:block;color:var(--muted);font-size:.85rem}
+.stat b{font-size:1.7rem;line-height:1.1;display:inline-block}
+.stat b.pop{animation:pop .4s}
+@keyframes pop{40%{transform:scale(1.4);color:var(--accent)}}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;padding:10px 20px;font-size:1.1rem;color:#fff;background:var(--accent);box-shadow:0 4px 0 #c4631f}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #c4631f}
+button.ghost{background:var(--panel);color:var(--ink);border:2px solid var(--edge);box-shadow:none}
+button:focus-visible,.card:focus-visible{outline:4px solid #ffb703;outline-offset:3px}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(7px,2vw,12px);width:min(100%,760px,max(280px,calc((100vh - 270px)*.76)))}
+.card{aspect-ratio:1/1.05;perspective:700px;container-type:inline-size;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;background:none;border:0;padding:0;box-shadow:none;border-radius:14px}
+.card:active{transform:none;box-shadow:none}
+.inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.card.flipped .inner,.card.matched .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.back{background:repeating-linear-gradient(45deg,var(--back),var(--back) 10px,var(--back2) 10px,var(--back2) 20px);border:3px solid var(--back2);font-size:22cqw;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18);letter-spacing:.05em}
+.front{background:var(--front);border:4px solid var(--c);transform:rotateY(180deg);color:#1d2547;line-height:1.1}
+.front .n{font-size:36cqw;color:var(--c)}
+.front .t{font-size:19cqw}
+.front i{font-style:normal;font-size:max(.7rem,11cqw);color:#6b7391;margin-top:3px}
+.card.matched .front{background:color-mix(in srgb,var(--c) 14%,#fffdf6);animation:glow .6s}
+@keyframes glow{50%{box-shadow:0 0 0 8px rgba(31,157,85,.35)}}
+.card.shake .inner{animation:shake .4s}
+@keyframes shake{25%{transform:rotateY(180deg) translateX(-6px)}75%{transform:rotateY(180deg) translateX(6px)}}
+.msg{min-height:1.6em;margin:14px 0 8px;font-size:1.2rem;color:var(--muted);text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(100%,760px)}
+.chip{padding:3px 10px;border-radius:99px;border:2px dashed var(--edge);color:var(--muted);font-size:.95rem;opacity:.55}
+.chip.on{opacity:1;border:2px solid var(--c);background:var(--panel);color:var(--ink)}
+#fx{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:5}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:10;padding:20px}
+.modal.show{display:flex}
+.box{background:var(--panel);border-radius:24px;padding:28px 32px;text-align:center;max-width:340px;animation:pop2 .5s}
+@keyframes pop2{from{transform:scale(.6);opacity:0}}
+.box h2{margin:0 0 6px;font-size:2rem}
+.box p{margin:6px 0 18px;font-size:1.2rem;color:var(--muted)}
+button{min-height:48px;touch-action:manipulation}
+@media (min-width:700px){h1{font-size:2.6rem}.sub{font-size:1.2rem}.stat{padding:8px 26px;min-width:120px}.stat b{font-size:2.1rem}button{font-size:1.3rem;padding:12px 26px}.msg{font-size:1.4rem}.chip{font-size:1.1rem;padding:4px 14px}.board{gap:14px}}
+@media (min-width:700px) and (orientation:landscape){.board{grid-template-columns:repeat(5,1fr);width:min(100%,980px,max(380px,calc((100vh - 270px)*1.15)))}.card{aspect-ratio:1/1.02}.chips{width:min(100%,980px)}}
+@media (max-height:520px) and (orientation:landscape){body{padding-top:8px}h1{font-size:1.3rem;margin:0}.sub{display:none}.board{grid-template-columns:repeat(5,1fr);width:min(100%,max(380px,calc((100vh - 160px)*1.15)))}}
+@media (prefers-reduced-motion:reduce){.inner{transition-duration:.01s}.stat b.pop,.box,.card.matched .front{animation:none}}
+</style>
+</head>
+<body>
+<h1>📚 KDC 주류 짝 맞추기</h1>
+<p class="sub">번호 카드와 주제 카드를 짝지어 보세요</p>
+<div class="bar">
+  <div class="stat"><small>점수</small><b id="score">0</b></div>
+  <div class="stat"><small>시도</small><b id="tries">0</b></div>
+  <div class="stat"><small>찾은 짝</small><b id="found">0 / 10</b></div>
+  <button id="restart" type="button">다시 시작</button>
+  <button id="mute" class="ghost" type="button" aria-pressed="false">🔊 소리 켜짐</button>
+</div>
+<div class="board" id="board" role="group" aria-label="카드 판"></div>
+<p class="msg" id="msg" aria-live="polite">카드를 눌러 번호와 주제가 맞는 두 장을 찾아보세요!</p>
+<div class="chips" id="chips" aria-label="찾은 주류 목록"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="box">
+    <h2 id="mt">🎉 KDC 마스터!</h2>
+    <p id="mp"></p>
+    <button id="again" type="button">다시 시작</button>
+  </div>
+</div>
+<canvas id="fx"></canvas>
+
+<script>
+(function(){
+  var KDC=[["000","총류","#6b7280"],["100","철학","#8e44ad"],["200","종교","#d98324"],["300","사회과학","#e0457b"],["400","자연과학","#16a085"],["500","기술과학","#2f80ed"],["600","예술","#e8590c"],["700","언어","#0b8f9c"],["800","문학","#c0392b"],["900","역사","#7a5a2b"]];
+  var board=document.getElementById("board"),chipsEl=document.getElementById("chips"),
+      scoreEl=document.getElementById("score"),triesEl=document.getElementById("tries"),
+      foundEl=document.getElementById("found"),msg=document.getElementById("msg"),
+      modal=document.getElementById("modal"),muteBtn=document.getElementById("mute");
+  var first=null,lock=false,score=0,tries=0,found=0,muted=false,timer=null;
+
+  /* ---------- 효과음 ---------- */
+  var ac=null;
+  function ctx(){
+    if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+    if(ac&&ac.state==="suspended")ac.resume();
+    return ac;
+  }
+  function tone(f,t0,dur,type,vol){
+    var a=ctx(); if(!a||muted)return;
+    var o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t0;
+    o.type=type||"sine"; o.frequency.setValueAtTime(f,s);
+    g.gain.setValueAtTime(0.0001,s);
+    g.gain.exponentialRampToValueAtTime(vol||0.2,s+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,s+dur);
+    o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+dur+0.05);
+  }
+  var sfx={
+    flip:function(){tone(520,0,.08,"triangle",.18);tone(780,.04,.08,"triangle",.14);},
+    match:function(){[523,659,784,1047,1319].forEach(function(f,i){tone(f,i*.07,.35,"triangle",.28);tone(f*2,i*.07+.02,.2,"sine",.12);});tone(1568,.4,.5,"sine",.2);tone(2093,.48,.5,"sine",.14);tone(130,0,.25,"square",.12);},
+    wrong:function(){tone(220,0,.18,"sawtooth",.1);tone(165,.14,.25,"sawtooth",.1);},
+    win:function(){[523,659,784,1047,784,1047,1319,1568].forEach(function(f,i){tone(f,i*.13,.3,"square",.12);});}
+  };
+
+  /* ---------- 폭죽 ---------- */
+  var cv=document.getElementById("fx"),cx=cv.getContext("2d"),parts=[],raf=null;
+  function size(){var d=window.devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0);}
+  addEventListener("resize",size);size();
+  var COLORS=["#ff5d5d","#ffb703","#3ddc84","#4dabf7","#c77dff","#ff8fab"];
+  function burst(x,y,n,power){
+    for(var i=0;i<n;i++){
+      var a=Math.random()*Math.PI*2,v=(Math.random()*.6+.4)*power;
+      parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,r:Math.random()*4+3,
+        c:COLORS[(Math.random()*COLORS.length)|0],life:1,rot:Math.random()*6});
+    }
+    if(!raf)raf=requestAnimationFrame(tick);
+  }
+  function tick(){
+    cx.clearRect(0,0,innerWidth,innerHeight);
+    parts=parts.filter(function(p){return p.life>0;});
+    parts.forEach(function(p){
+      p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.vx*=.99;p.life-=.012;p.rot+=.2;
+      cx.save();cx.globalAlpha=Math.max(p.life,0);cx.translate(p.x,p.y);cx.rotate(p.rot);
+      cx.fillStyle=p.c;cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore();
+    });
+    raf=parts.length?requestAnimationFrame(tick):null;
+    if(!raf)cx.clearRect(0,0,innerWidth,innerHeight);
+  }
+  function fireworks(){
+    var n=0,id=setInterval(function(){
+      burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.15+Math.random()*.35),80,8);
+      if(++n>=8)clearInterval(id);
+    },260);
+  }
+
+  /* ---------- 게임 로직 ---------- */
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=(Math.random()*(i+1))|0,t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function setScore(v){scoreEl.textContent=v;scoreEl.classList.remove("pop");void scoreEl.offsetWidth;scoreEl.classList.add("pop");}
+
+  function start(){
+    clearTimeout(timer);
+    first=null;lock=false;score=0;tries=0;found=0;
+    scoreEl.textContent="0";triesEl.textContent="0";foundEl.textContent="0 / 10";
+    msg.textContent="카드를 눌러 번호와 주제가 맞는 두 장을 찾아보세요!";
+    modal.classList.remove("show");
+    board.innerHTML="";chipsEl.innerHTML="";
+    var cards=[];
+    KDC.forEach(function(k){
+      cards.push({k:k[0],c:k[2],html:'<span class="n">'+k[0]+'</span><i>번호</i>',label:k[0]+"번"});
+      cards.push({k:k[0],c:k[2],html:'<span class="t">'+k[1]+'</span><i>주제</i>',label:k[1]});
+      var chip=document.createElement("span");
+      chip.className="chip";chip.id="chip"+k[0];chip.style.setProperty("--c",k[2]);
+      chip.textContent=k[0]+" "+k[1];chipsEl.appendChild(chip);
+    });
+    shuffle(cards).forEach(function(d){
+      var b=document.createElement("button");
+      b.type="button";b.className="card";b.dataset.k=d.k;b.dataset.label=d.label;
+      b.style.setProperty("--c",d.c);b.setAttribute("aria-label","뒤집힌 카드");
+      b.innerHTML='<div class="inner"><div class="face back">KDC</div><div class="face front">'+d.html+'</div></div>';
+      b.addEventListener("click",function(){pick(b);});
+      board.appendChild(b);
+    });
+  }
+
+  function pick(c){
+    if(lock||c.classList.contains("flipped")||c.classList.contains("matched"))return;
+    c.classList.add("flipped");c.setAttribute("aria-label",c.dataset.label);
+    sfx.flip();
+    if(!first){first=c;return;}
+    var a=first,b=c;first=null;
+    tries++;triesEl.textContent=tries;
+    if(a.dataset.k===b.dataset.k){
+      lock=true;
+      setTimeout(function(){
+        [a,b].forEach(function(x){x.classList.add("matched");});
+        score+=10;found++;setScore(score);foundEl.textContent=found+" / 10";
+        document.getElementById("chip"+a.dataset.k).classList.add("on");
+        [a,b].forEach(function(x){var r=x.getBoundingClientRect(),px=r.left+r.width/2,py=r.top+r.height/2;burst(px,py,60,9);setTimeout(function(){burst(px,py,40,5);},150);});
+        msg.textContent="🎉 "+a.dataset.k+"번은 "+KDC[+a.dataset.k/100][1]+"! +10점 🎉";
+        lock=false;
+        if(found===10)win();else sfx.match();
+      },450);
+    }else{
+      lock=true;msg.textContent="앗, 짝이 아니에요! 다시 기억해 보세요.";
+      setTimeout(function(){a.classList.add("shake");b.classList.add("shake");sfx.wrong();},450);
+      timer=setTimeout(function(){
+        [a,b].forEach(function(x){x.classList.remove("flipped","shake");x.setAttribute("aria-label","뒤집힌 카드");});
+        lock=false;
+      },1000);
+    }
+  }
+
+  function win(){
+    sfx.win();fireworks();
+    msg.textContent="KDC 주류 10개를 모두 맞혔어요!";
+    document.getElementById("mp").textContent="점수 "+score+"점 · "+tries+"번 만에 완성!";
+    setTimeout(function(){modal.classList.add("show");document.getElementById("again").focus();},900);
+  }
+
+  document.getElementById("restart").addEventListener("click",function(){ctx();start();});
+  document.getElementById("again").addEventListener("click",function(){ctx();start();});
+  muteBtn.addEventListener("click",function(){
+    muted=!muted;muteBtn.textContent=muted?"🔇 소리 꺼짐":"🔊 소리 켜짐";
+    muteBtn.setAttribute("aria-pressed",String(muted));
+  });
+  start();
+})();
+</script>
+</body>
+</html>
